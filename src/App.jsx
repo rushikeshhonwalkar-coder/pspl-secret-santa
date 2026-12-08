@@ -142,6 +142,7 @@ function Profile({ user, onUpdated }) {
   };
 
   return <>
+  <section className="hero">
     <div className="page-heading"><h2>My profile</h2><p>Manage your account details and password.</p></div>
     <form className="card account-card" onSubmit={saveProfile}>
       <h3>Profile details</h3>
@@ -168,6 +169,7 @@ function Profile({ user, onUpdated }) {
         {savingPassword ? 'Updating...' : 'Update password'}
       </button>
     </form>
+    </section>
   </>;
 }
 
@@ -215,6 +217,7 @@ function Wishlist() {
     try { await (editing ? api('/wishlist/' + editing, 'PUT', f) : api('/wishlist', 'POST', f)); setF(empty); setEditing(null); load(); } catch (x) { setErr(x.message); }
   };
   return <>
+  <section className="hero">
     <form className="card" onSubmit={save}>
       <h3>{editing ? 'Edit item' : 'Add to my wishlist'}</h3>
       <Field label="Product name" required value={f.name} onChange={set('name')} />
@@ -231,6 +234,7 @@ function Wishlist() {
       <button className="ghost" onClick={() => { setEditing(w._id); setF({ ...empty, ...w, price: w.price ?? '' }); scrollTo(0, 0); }}>Edit</button>
       <button className="ghost" onClick={async () => { if (confirm('Delete this item?')) { await api('/wishlist/' + w._id, 'DELETE'); load(); } }}>Delete</button>
     </WishCard>)}
+    </section>
   </>;
 }
 
@@ -248,6 +252,7 @@ function Admin({ org, refresh }) {
     } catch { alert('Copy failed. Please select the code and copy it manually.'); }
   };
   return <>
+  <section className="hero">
     <div className="card">
       <h3>Invite colleagues</h3>
       <p>Share this organization code:</p>
@@ -283,6 +288,7 @@ function Admin({ org, refresh }) {
     </table>
   </div>
 </div>
+</section>
   </>;
 }
 
