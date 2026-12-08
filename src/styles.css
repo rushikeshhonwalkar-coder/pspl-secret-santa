@@ -100,7 +100,7 @@ main>*:nth-child(2){animation-delay:.07s}main>*:nth-child(3){animation-delay:.14
 .table tbody tr:nth-child(even){background:#faf8f3}
 .table tbody tr:hover{background:#fff4d9}
 .table tbody tr:last-child td{border-bottom:0}
-
+.mt-20{margin-top:20px}
 /* ---------- responsive & motion ---------- */
 @media(max-width:760px){.auth{grid-template-columns:1fr}.hero{padding:2rem;min-height:32vh}.panel{margin:1rem auto 2rem}.wish{grid-template-columns:76px 1fr}.wish img{width:76px;height:76px}.reveal::after{font-size:3rem}}
 @media(max-width:520px){header{padding:.75rem 1rem}.header-inner{align-items:flex-start;flex-direction:column;gap:.7rem}.brand-copy span{max-width:calc(100vw - 5.5rem)}.header-user{width:100%;justify-content:space-between}.user-name{max-width:65vw}nav{padding-left:.75rem;padding-right:.75rem}nav button{white-space:nowrap}}
