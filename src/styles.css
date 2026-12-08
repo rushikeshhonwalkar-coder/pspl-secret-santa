@@ -101,7 +101,7 @@ main>*{animation:rise .5s both}
 main>*:nth-child(2){animation-delay:.07s}main>*:nth-child(3){animation-delay:.14s}main>*:nth-child(4){animation-delay:.21s}main>*:nth-child(5){animation-delay:.28s}main>*:nth-child(n+6){animation-delay:.35s}
 .page-heading{margin-bottom:1rem}
 .page-heading p{margin:.25rem 0;color:#5b6660}
-.account-card{max-width:620px}
+/* .account-card{max-width:620px} */
 
 /* ---------- cards ---------- */
 .card{background:var(--card);border:1px solid #ffffff17;border-radius:16px;padding:1.1rem;margin:.85rem 0;box-shadow:0 4px 16px rgba(0,0,0,.22);backdrop-filter:blur(12px);transition:transform .25s,box-shadow .25s,border-color .25s}
