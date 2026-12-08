@@ -196,6 +196,7 @@ function Assignment() {
   if (!d.drawn) return <div className="card"><h2>My Secret Santa assignment</h2><p>Names haven't been drawn yet. Add your own wishlist while you wait; your admin will start the draw.</p></div>;
   const choose = async w => { await api(`/assignment/wishes/${w._id}/choose`, 'PATCH'); load(); };
   return <>
+  <section className="hero">
     <div className="reveal"><p style={{ margin: 0 }}>You are the Secret Santa for</p><h2>{d.person.name}</h2><p style={{ margin: 0 }}>{d.person.email}</p></div>
     <h3 style={{ marginTop: '1.5rem' }}>Their wishlist</h3>
     {d.wishes.length === 0 && <p>{d.person.name} hasn't added anything yet. Check back soon.</p>}
@@ -203,6 +204,7 @@ function Assignment() {
       <button className={w.chosen ? 'ghost' : ''} onClick={() => choose(w)}>{w.chosen ? 'Unmark as my gift' : 'I’ll give this'}</button>
       {w.chosen && <span className="ok">Your pick (only you can see this)</span>}
     </WishCard>)}
+  </section>
   </>;
 }
 

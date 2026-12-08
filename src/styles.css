@@ -12,7 +12,7 @@ body::after{background-size:250px 250px;animation:snow2 8s linear infinite;
 @keyframes snow1{to{background-position:0 360px}}
 @keyframes snow2{to{background-position:0 250px}}
 
-.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .75rem;border-radius:10px;font-size:.82rem;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--berry),var(--berry2));box-shadow:0 4px 14px rgba(179,38,62,.28);transition:transform .15s,box-shadow .2s,background .2s}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .75rem;border-radius:10px;font-size:.82rem;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--berry),var(--berry2));box-shadow:0 4px 14px rgba(38, 104, 179, 0.28);transition:transform .15s,box-shadow .2s,background .2s; text-decoration:none}
 /* ---------- keyframes ---------- */
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:none}}
