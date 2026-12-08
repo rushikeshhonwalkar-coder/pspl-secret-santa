@@ -105,6 +105,7 @@ function Profile({ user, onUpdated }) {
       <Field label="Email address" type="email" autoComplete="email" required value={details.email} onChange={e => setDetails({ ...details, email: e.target.value })} />
       {profileError && <p className="err" role="alert">{profileError}</p>}
       {profileMessage && <p className="ok" role="status">{profileMessage}</p>}
+      <br />
       <button disabled={savingProfile} aria-busy={savingProfile}>
         {savingProfile && <span className="loader" aria-hidden="true" />}
         {savingProfile ? 'Saving...' : 'Save profile'}
@@ -117,6 +118,7 @@ function Profile({ user, onUpdated }) {
       <Field label="Confirm new password" type="password" autoComplete="new-password" minLength={8} required value={password.confirmPassword} onChange={e => setPassword({ ...password, confirmPassword: e.target.value })} />
       {passwordError && <p className="err" role="alert">{passwordError}</p>}
       {passwordMessage && <p className="ok" role="status">{passwordMessage}</p>}
+      <br />
       <button disabled={savingPassword} aria-busy={savingPassword}>
         {savingPassword && <span className="loader" aria-hidden="true" />}
         {savingPassword ? 'Updating...' : 'Update password'}
