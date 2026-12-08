@@ -176,7 +176,7 @@ function Profile({ user, onUpdated }) {
 function WishCard({ w, children }) {
   return (
     <div className={'card wish' + (w.important ? ' imp' : '') + (w.chosen ? ' got' : '')}>
-      {w.image ? <img src={w.image} alt="" /> : <div style={{ background: 'var(--line)', borderRadius: 8 }} />}
+      {w.image ? <img src={w.image} alt="" /> : <div className="wish-gift" aria-hidden="true">🎁</div>}
       <div>
         <div className="row"><h3>{w.name}</h3>{w.important && <span className="tag">Preferred</span>}</div>
         {w.description && <p>{w.description}</p>}
@@ -321,5 +321,6 @@ export default function App() {
       {tab === 'admin' && <Admin org={me.org} refresh={refresh} />}
       {tab === 'profile' && <Profile user={me.user} onUpdated={user => setMe({ ...me, user })} />}
     </main>
+    <div className="app-santa" aria-hidden="true">🎅🎒</div>
   </>;
 }

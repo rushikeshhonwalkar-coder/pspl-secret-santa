@@ -20,6 +20,8 @@ body::after{background-size:250px 250px;animation:snow2 8s linear infinite;
 @keyframes drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes santa-fly{0%,100%{transform:translate(0,0) rotate(-1deg)}50%{transform:translate(16px,-10px) rotate(1deg)}}
+@keyframes santa-jolly{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@keyframes gift-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,164,65,.55)}50%{box-shadow:0 0 0 7px rgba(217,164,65,0)}}
 
 /* ---------- auth ---------- */
@@ -111,7 +113,9 @@ main>*:nth-child(2){animation-delay:.07s}main>*:nth-child(3){animation-delay:.14
 .card.got{background:linear-gradient(90deg,#102b20,#11171b 70%);border-color:#3a7555}
 .wish{display:grid;grid-template-columns:104px 1fr;gap:1rem}
 .wish img{width:104px;height:104px;object-fit:cover;border-radius:12px;background:var(--line);transition:transform .35s}
+.wish-gift{width:104px;height:104px;display:grid;place-items:center;border:1px solid #f3c35d55;border-radius:12px;background:radial-gradient(circle at 50% 30%,#f3c35d2c,transparent 58%),linear-gradient(145deg,#17392f,#11191c);font-size:2.8rem;filter:drop-shadow(0 8px 12px #0005);animation:gift-float 2.8s ease-in-out infinite}
 .wish:hover img{transform:scale(1.07) rotate(-1.5deg)}
+.wish:hover .wish-gift{animation-duration:1.6s}
 .price{font-weight:700;color:#9be2b1}
 .tag{background:var(--gold);color:#1b1b1b;font-size:.75rem;font-weight:700;border-radius:99px;padding:.15rem .7rem;animation:pulse 2.4s infinite}
 
@@ -131,9 +135,10 @@ main>*:nth-child(2){animation-delay:.07s}main>*:nth-child(3){animation-delay:.14
 .table tbody tr:nth-child(even){background:#ffffff08}
 .table tbody tr:hover{background:#f3c35d18}
 .table tbody tr:last-child td{border-bottom:0}
+.app-santa{position:fixed;right:1.1rem;bottom:1.1rem;z-index:40;pointer-events:none;font-size:clamp(2rem,4vw,3rem);line-height:1;filter:drop-shadow(0 5px 12px rgba(0,0,0,.6));animation:santa-jolly 3s ease-in-out infinite}
 .mt-20{margin-top:20px}
 /* ---------- responsive & motion ---------- */
-@media(max-width:760px){.auth{grid-template-columns:1fr;align-content:start;align-items:start;gap:1rem;padding:max(1rem,env(safe-area-inset-top)) 1rem 1rem}.panel{order:1;margin:0 auto;max-width:560px;padding:1.5rem}.hero{order:2;padding:1.75rem;min-height:540px;border-radius:24px}.santa-ride{top:7%;left:6%;font-size:clamp(2rem,9vw,3.8rem)}.hero-copy{margin-top:180px}.hero h1{font-size:clamp(2.8rem,11vw,4.2rem)}.hero-steps{gap:.4rem}.hero-steps div{padding:.7rem .55rem}.hero-steps span{font-size:.72rem}.auth-mark{width:38px;height:38px;margin-bottom:.75rem}.auth-subtitle{margin-bottom:.8rem}.panel input{min-height:46px}.auth-links{margin-top:.8rem}.wish{grid-template-columns:76px 1fr}.wish img{width:76px;height:76px}.reveal::after{font-size:3rem}}
+@media(max-width:760px){.auth{grid-template-columns:1fr;align-content:start;align-items:start;gap:1rem;padding:max(1rem,env(safe-area-inset-top)) 1rem 1rem}.panel{order:1;margin:0 auto;max-width:560px;padding:1.5rem}.hero{order:2;padding:1.75rem;min-height:540px;border-radius:24px}.santa-ride{top:7%;left:6%;font-size:clamp(2rem,9vw,3.8rem)}.hero-copy{margin-top:180px}.hero h1{font-size:clamp(2.8rem,11vw,4.2rem)}.hero-steps{gap:.4rem}.hero-steps div{padding:.7rem .55rem}.hero-steps span{font-size:.72rem}.auth-mark{width:38px;height:38px;margin-bottom:.75rem}.auth-subtitle{margin-bottom:.8rem}.panel input{min-height:46px}.auth-links{margin-top:.8rem}.wish{grid-template-columns:76px 1fr}.wish img,.wish-gift{width:76px;height:76px}.wish-gift{font-size:2.2rem}.reveal::after{font-size:3rem}.app-santa{right:.65rem;bottom:.65rem;font-size:2.25rem}}
 @media(max-width:390px){.hero{min-height:570px;padding:1.35rem}.hero-copy{margin-top:190px}.hero-steps{grid-template-columns:1fr;gap:.45rem}.hero-steps div{flex-direction:row;align-items:center;padding:.5rem .7rem}.hero-footer{margin-top:1rem}}
 @media(max-width:520px){header{padding:.75rem 1rem}.header-inner{align-items:flex-start;flex-direction:column;gap:.7rem}.brand-copy span{max-width:calc(100vw - 5.5rem)}.header-user{width:100%;justify-content:space-between}.user-name{max-width:65vw}nav{padding-left:.75rem;padding-right:.75rem}nav button{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
