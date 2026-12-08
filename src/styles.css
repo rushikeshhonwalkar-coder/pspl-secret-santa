@@ -11,6 +11,8 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:.6rem 1rem;background:var(--berry);color:#fff;cursor:pointer}
 button.ghost{background:transparent;color:var(--pine);border:1px solid var(--line)}button.link{background:none;color:var(--berry);padding:0}
 button:disabled{opacity:.5}.err{color:var(--berry);margin:.6rem 0}.ok{color:var(--pine);margin:.6rem 0}.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.loader{display:inline-block;width:1em;height:1em;margin-right:.5rem;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.15em;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 header{background:var(--pine);color:#fff;padding:.8rem 1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
 header b{font-family:'Bricolage Grotesque';font-size:1.25rem;color:var(--gold)}header .ghost{color:#fff;border-color:#ffffff55}
 nav{display:flex;gap:.25rem;padding:.75rem 1.25rem 0;border-bottom:1px solid var(--line);overflow-x:auto}

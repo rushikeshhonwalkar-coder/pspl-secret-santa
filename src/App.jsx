@@ -46,7 +46,12 @@ function Auth({ onAuth }) {
         {mode !== 'reset' && <Field label="Email" type="email" required onChange={set('email')} />}
         {mode !== 'forgot' && <Field label={mode === 'reset' ? 'New password' : 'Password'} type="password" minLength={8} required onChange={set('password')} />}
         {err && <p className="err" role="alert">{err}</p>}{msg && <p className="ok">{msg}</p>}
-        <div className="row" style={{ marginTop: '1rem' }}><button disabled={isSubmitting}>{cta}</button></div>
+        <div className="row" style={{ marginTop: '1rem' }}>
+          <button disabled={isSubmitting} aria-busy={isSubmitting}>
+            {isSubmitting && <span className="loader" aria-hidden="true" />}
+            {isSubmitting ? 'Please wait...' : cta}
+          </button>
+        </div>
         <div className="row" style={{ marginTop: '1rem' }}>
           {mode !== 'login' && <button type="button" className="link" onClick={() => setMode('login')}>Back to log in</button>}
           {mode === 'login' && <><button type="button" className="link" onClick={() => setMode('register')}>Create an account</button>
