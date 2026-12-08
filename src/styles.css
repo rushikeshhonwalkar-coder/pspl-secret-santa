@@ -1,4 +1,4 @@
-:root{--pine:#16382f;--paper:#fbf8f3;--berry:#b3263e;--gold:#d9a441;--ink:#1d2421;--line:#e3ddd2;--card:#fff}
+:root{--pine:#16382f;--paper:#ffffff;--berry:#b3263e;--gold:#d9a441;--ink:#1d2421;--line:#e3ddd2;--card:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
 h1,h2,h3{font-family:'Bricolage Grotesque',serif;margin:0 0 .5rem;line-height:1.15}
 .auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
