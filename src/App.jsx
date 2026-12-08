@@ -292,7 +292,7 @@ function Admin({ org, refresh }) {
 }
 
 export default function App() {
-  const [me, setMe] = useState(null), [tab, setTab] = useState(routeFromLocation), [ready, setReady] = useState(!localStorage.token), [menuOpen, setMenuOpen] = useState(false);
+  const [me, setMe] = useState(null), [tab, setTab] = useState(routeFromLocation), [ready, setReady] = useState(!localStorage.token), [menuOpen, setMenuOpen] = useState(false), [logoutOpen, setLogoutOpen] = useState(false);
   const refresh = () => api('/me').then(setMe).catch(() => {}).finally(() => setReady(true));
   useEffect(() => { if (localStorage.token) refresh(); }, []);
   const role = me && me.user.role;
@@ -313,17 +313,28 @@ export default function App() {
     window.addEventListener('popstate', syncRoute);
     return () => window.removeEventListener('popstate', syncRoute);
   }, [role]);
+  useEffect(() => {
+    if (!logoutOpen) return;
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') setLogoutOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [logoutOpen]);
   const navigate = section => {
     const path = '/' + section;
     if (location.pathname !== path) history.pushState(null, '', path + location.search);
     setTab(section);
     setMenuOpen(false);
   };
-  const logout = () => {
-    if (!window.confirm('Are you sure you want to log out?')) return;
+  const requestLogout = () => {
+    setMenuOpen(false);
+    setLogoutOpen(true);
+  };
+  const confirmLogout = () => {
     localStorage.removeItem('token');
     setMe(null);
-    setMenuOpen(false);
+    setLogoutOpen(false);
   };
   if (!ready) return null;
   if (!me) return <Auth onAuth={refresh} />;
@@ -338,7 +349,7 @@ export default function App() {
         <div className="header-user">
           <span className="user-name">{me.user.name}</span>
           <div className="header-actions">
-            <button type="button" className="ghost desktop-logout" onClick={logout}>Log out</button>
+            <button type="button" className="ghost desktop-logout" onClick={requestLogout}>Log out</button>
             <button type="button" className="menu-toggle ghost" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} aria-controls="section-navigation" onClick={() => setMenuOpen(!menuOpen)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 {menuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
@@ -353,7 +364,7 @@ export default function App() {
         {tabs.map(([k, l]) => (
           <button key={k} type="button" className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => navigate(k)}>{l}</button>
         ))}
-        <button type="button" className="mobile-logout" onClick={logout}>Log out</button>
+        <button type="button" className="mobile-logout" onClick={requestLogout}>Log out</button>
       </nav>
       <main>
         {tab === 'santa' && <Assignment key={String(me.org.drawn)} />}
@@ -368,5 +379,18 @@ export default function App() {
     <div className="app-santa" aria-hidden="true">
       <img src="/santa-claus.png" alt="" />
     </div>
+    {logoutOpen && <div className="logout-overlay" onClick={event => { if (event.target === event.currentTarget) setLogoutOpen(false); }}>
+      <section className="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="logout-title" aria-describedby="logout-description">
+        <button type="button" className="logout-close" aria-label="Close confirmation" onClick={() => setLogoutOpen(false)}>×</button>
+        <div className="logout-art"><img src="/santa-claus.png" alt="" /></div>
+        <p className="logout-kicker">A LITTLE PAUSE BEFORE YOU GO</p>
+        <h2 id="logout-title">Leaving the festivities?</h2>
+        <p id="logout-description">Are you sure you want to log out of your Secret Santa account?</p>
+        <div className="logout-actions">
+          <button type="button" className="ghost" autoFocus onClick={() => setLogoutOpen(false)}>Stay signed in</button>
+          <button type="button" className="logout-confirm" onClick={confirmLogout}>Log out</button>
+        </div>
+      </section>
+    </div>}
   </>;
 }
