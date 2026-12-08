@@ -139,7 +139,7 @@ function Profile({ user, onUpdated }) {
   };
 
   return <>
-  <section className="hero">
+  <section className="hero w-50">
     <div className="page-heading"><h2>My profile</h2><p>Manage your account details and password.</p></div>
     <form className="card account-card" onSubmit={saveProfile}>
       <h3>Profile details</h3>
@@ -193,7 +193,7 @@ function Assignment() {
   if (!d.drawn) return <div className="card"><h2>My Secret Santa</h2><p>Names haven't been drawn yet. Add your own wishlist while you wait; your admin will start the draw.</p></div>;
   const choose = async w => { await api(`/assignment/wishes/${w._id}/choose`, 'PATCH'); load(); };
   return <>
-  <section className="hero">
+  <section className="hero w-50">
     <div className="reveal"><p style={{ margin: 0 }}>You are the Secret Santa for</p><h2>{d.person.name}</h2><p style={{ margin: 0 }}>{d.person.email}</p></div>
     <h3 style={{ marginTop: '1.5rem' }}>Their wishlist</h3>
     {d.wishes.length === 0 && <p>{d.person.name} hasn't added anything yet. Check back soon.</p>}
@@ -216,7 +216,7 @@ function Wishlist() {
     try { await (editing ? api('/wishlist/' + editing, 'PUT', f) : api('/wishlist', 'POST', f)); setF(empty); setEditing(null); load(); } catch (x) { setErr(x.message); }
   };
   return <>
-  <section className="hero">
+  <section className="hero w-50">
     <form className="card" onSubmit={save}>
       <h3>{editing ? 'Edit item' : 'Add to my wishlist'}</h3>
       <Field label="Product name" required value={f.name} onChange={set('name')} />
@@ -251,7 +251,7 @@ function Admin({ org, refresh }) {
     } catch { alert('Copy failed. Please select the code and copy it manually.'); }
   };
   return <>
-  <section className="hero">
+  <section className="hero w-50">
     <div className="card">
       <h3>Invite colleagues</h3>
       <p>Share this organization code:</p>
