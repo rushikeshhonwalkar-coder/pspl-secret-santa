@@ -310,13 +310,19 @@ export default function App() {
         </div>
       </div>
     </header>
-    <nav>{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</nav>
-    <main>
-      {tab === 'santa' && <Assignment key={String(me.org.drawn)} />}
-      {tab === 'wish' && <Wishlist />}
-      {tab === 'admin' && <Admin org={me.org} refresh={refresh} />}
-      {tab === 'profile' && <Profile user={me.user} onUpdated={user => setMe({ ...me, user })} />}
-    </main>
+    <div className="workspace-layout">
+      <nav className="section-nav" aria-label="Main navigation">
+        {tabs.map(([k, l]) => (
+          <button key={k} type="button" className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{l}</button>
+        ))}
+      </nav>
+      <main>
+        {tab === 'santa' && <Assignment key={String(me.org.drawn)} />}
+        {tab === 'wish' && <Wishlist />}
+        {tab === 'admin' && <Admin org={me.org} refresh={refresh} />}
+        {tab === 'profile' && <Profile user={me.user} onUpdated={user => setMe({ ...me, user })} />}
+      </main>
+    </div>
     <div className="app-left-santa" aria-hidden="true">
       <img src="/santa-left.png" alt="" />
     </div>
