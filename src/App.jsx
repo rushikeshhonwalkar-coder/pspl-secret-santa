@@ -35,8 +35,8 @@ function Auth({ onAuth }) {
         {mode === 'register' && <>
           <Field label="Your name" required onChange={set('name')} />
           <div className="row" style={{ marginTop: '.8rem' }}>
-            {/*<button type="button" className={f.join ? '' : 'ghost'} onClick={() => setF({ ...f, join: true })}>Join an organization</button>
-             <button type="button" className={f.join ? 'ghost' : ''} onClick={() => setF({ ...f, join: false })}>Start one</button> */}
+            <button type="button" className={f.join ? '' : 'ghost'} onClick={() => setF({ ...f, join: true })}>Join an organization</button>
+            <button type="button" className={f.join ? 'ghost' : ''} onClick={() => setF({ ...f, join: false })}>Start one</button>
           </div>
           {f.join ? <Field label="Organization code" required onChange={set('orgCode')} /> : <Field label="Organization name" required onChange={set('orgName')} />}
         </>}
@@ -117,14 +117,27 @@ function Wishlist() {
 }
 
 function Admin({ org, refresh }) {
-  const [m, setM] = useState([]), [err, setErr] = useState('');
+  const [m, setM] = useState([]), [err, setErr] = useState(''), [copied, setCopied] = useState(false);
   useEffect(() => { api('/org/members').then(setM); }, []);
   const draw = async () => {
     if (!confirm(`Draw names for ${m.length} people? This can't be undone.`)) return;
     try { await api('/org/draw', 'POST'); refresh(); } catch (x) { setErr(x.message); }
   };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(org.code);
+      setCopied(true); setTimeout(() => setCopied(false), 2000);
+    } catch { alert('Copy failed. Please select the code and copy it manually.'); }
+  };
   return <>
-    <div className="card"><h3>Invite colleagues</h3><p>Share this organization code: <b>{org.code}</b></p></div>
+    <div className="card">
+      <h3>Invite colleagues</h3>
+      <p>Share this organization code:</p>
+      <div className="row">
+        <b style={{ fontSize: '1.4rem', letterSpacing: '.1em' }}>{org.code}</b>
+        <button className="ghost" onClick={copy}>{copied ? 'Copied ✓' : 'Copy code'}</button>
+      </div>
+    </div>
     <div className="card">
       <h3>Draw names</h3>
       <p>{org.drawn ? 'The draw is complete. Assignments are private, even from you.' : 'Everyone gets one colleague and one Secret Santa. Nobody, including you, can see the pairings.'}</p>
