@@ -1,0 +1,151 @@
+import React, { useEffect, useState } from 'react';
+
+async function api(path, method = 'GET', body) {
+  const r = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.token || '') }, body: body && JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && localStorage.token) { localStorage.removeItem('token'); location.reload(); }
+  if (!r.ok) throw new Error(d.error || 'Request failed');
+  return d;
+}
+const Field = ({ label, ...p }) => <><label>{label}</label><input {...p} /></>;
+const money = n => (n || n === 0 ? '₹' + Number(n).toLocaleString('en-IN') : null);
+
+function Auth({ onAuth }) {
+  const resetToken = new URLSearchParams(location.search).get('reset');
+  const [mode, setMode] = useState(resetToken ? 'reset' : 'login'), [f, setF] = useState({ join: true }), [err, setErr] = useState(''), [msg, setMsg] = useState('');
+  const set = k => e => setF({ ...f, [k]: e.target.value });
+  const submit = async e => {
+    e.preventDefault(); setErr(''); setMsg('');
+    try {
+      if (mode === 'forgot') { await api('/auth/forgot', 'POST', f); setMsg('If that email is registered, a reset link is on its way.'); }
+      else if (mode === 'reset') { await api('/auth/reset', 'POST', { token: resetToken, password: f.password }); history.replaceState({}, '', '/'); setMode('login'); setMsg('Password updated. Log in.'); }
+      else {
+        const body = mode === 'login' ? f : { ...f, orgName: f.join ? undefined : f.orgName, orgCode: f.join ? f.orgCode : undefined };
+        const d = await api('/auth/' + mode, 'POST', body); localStorage.token = d.token; onAuth();
+      }
+    } catch (x) { setErr(x.message); }
+  };
+  const title = { login: 'Log in', register: 'Create your account', forgot: 'Reset your password', reset: 'Choose a new password' }[mode];
+  const cta = { login: 'Log in', register: 'Create account', forgot: 'Send reset link', reset: 'Save password' }[mode];
+  return (
+    <div className="auth">
+      <section className="hero"><h1>Secret Santa</h1><p>Draw a colleague, read their wishlist, and give something they actually want.</p></section>
+      <form className="panel" onSubmit={submit}>
+        <h2>{title}</h2>
+        {mode === 'register' && <>
+          <Field label="Your name" required onChange={set('name')} />
+          <div className="row" style={{ marginTop: '.8rem' }}>
+            <button type="button" className={f.join ? '' : 'ghost'} onClick={() => setF({ ...f, join: true })}>Join an organization</button>
+            <button type="button" className={f.join ? 'ghost' : ''} onClick={() => setF({ ...f, join: false })}>Start one</button>
+          </div>
+          {f.join ? <Field label="Organization code" required onChange={set('orgCode')} /> : <Field label="Organization name" required onChange={set('orgName')} />}
+        </>}
+        {mode !== 'reset' && <Field label="Email" type="email" required onChange={set('email')} />}
+        {mode !== 'forgot' && <Field label={mode === 'reset' ? 'New password' : 'Password'} type="password" minLength={8} required onChange={set('password')} />}
+        {err && <p className="err" role="alert">{err}</p>}{msg && <p className="ok">{msg}</p>}
+        <div className="row" style={{ marginTop: '1rem' }}><button>{cta}</button></div>
+        <div className="row" style={{ marginTop: '1rem' }}>
+          {mode !== 'login' && <button type="button" className="link" onClick={() => setMode('login')}>Back to log in</button>}
+          {mode === 'login' && <><button type="button" className="link" onClick={() => setMode('register')}>Create an account</button><button type="button" className="link" onClick={() => setMode('forgot')}>Forgot password?</button></>}
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function WishCard({ w, children }) {
+  return (
+    <div className={'card wish' + (w.important ? ' imp' : '') + (w.chosen ? ' got' : '')}>
+      {w.image ? <img src={w.image} alt="" /> : <div style={{ background: 'var(--line)', borderRadius: 8 }} />}
+      <div>
+        <div className="row"><h3>{w.name}</h3>{w.important && <span className="tag">Preferred</span>}</div>
+        {w.description && <p>{w.description}</p>}
+        <div className="row">{money(w.price) && <span className="price">{money(w.price)}</span>}{w.url && <a href={w.url} target="_blank" rel="noopener noreferrer">View product</a>}</div>
+        <div className="row" style={{ marginTop: '.5rem' }}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function Assignment() {
+  const [d, setD] = useState(null), [err, setErr] = useState('');
+  const load = () => api('/assignment').then(setD).catch(e => setErr(e.message));
+  useEffect(() => { load(); }, []);
+  if (err) return <p className="err">{err}</p>;
+  if (!d) return <p>Loading…</p>;
+  if (!d.drawn) return <div className="card"><h2>My Secret Santa assignment</h2><p>Names haven't been drawn yet. Add your own wishlist while you wait; your admin will start the draw.</p></div>;
+  const choose = async w => { await api(`/assignment/wishes/${w._id}/choose`, 'PATCH'); load(); };
+  return <>
+    <div className="reveal"><p style={{ margin: 0 }}>You are the Secret Santa for</p><h2>{d.person.name}</h2><p style={{ margin: 0 }}>{d.person.email}</p></div>
+    <h3 style={{ marginTop: '1.5rem' }}>Their wishlist</h3>
+    {d.wishes.length === 0 && <p>{d.person.name} hasn't added anything yet. Check back soon.</p>}
+    {d.wishes.map(w => <WishCard key={w._id} w={w}>
+      <button className={w.chosen ? 'ghost' : ''} onClick={() => choose(w)}>{w.chosen ? 'Unmark as my gift' : 'I’ll give this'}</button>
+      {w.chosen && <span className="ok">Your pick (only you can see this)</span>}
+    </WishCard>)}
+  </>;
+}
+
+function Wishlist() {
+  const empty = { name: '', description: '', url: '', image: '', price: '', important: false };
+  const [items, setItems] = useState([]), [f, setF] = useState(empty), [editing, setEditing] = useState(null), [err, setErr] = useState('');
+  const load = () => api('/wishlist').then(setItems);
+  useEffect(() => { load(); }, []);
+  const set = k => e => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const save = async e => {
+    e.preventDefault(); setErr('');
+    try { await (editing ? api('/wishlist/' + editing, 'PUT', f) : api('/wishlist', 'POST', f)); setF(empty); setEditing(null); load(); } catch (x) { setErr(x.message); }
+  };
+  return <>
+    <form className="card" onSubmit={save}>
+      <h3>{editing ? 'Edit item' : 'Add to my wishlist'}</h3>
+      <Field label="Product name" required value={f.name} onChange={set('name')} />
+      <label>Description</label><textarea rows={2} value={f.description || ''} onChange={set('description')} />
+      <Field label="Product link (optional)" type="url" value={f.url || ''} onChange={set('url')} />
+      <Field label="Image URL (optional)" type="url" value={f.image || ''} onChange={set('image')} />
+      <Field label="Estimated price (₹)" type="number" min="0" value={f.price} onChange={set('price')} />
+      <label className="row"><input type="checkbox" style={{ width: 'auto' }} checked={f.important} onChange={set('important')} /> Mark as preferred</label>
+      {err && <p className="err">{err}</p>}
+      <div className="row" style={{ marginTop: '.8rem' }}><button>{editing ? 'Save changes' : 'Add item'}</button>{editing && <button type="button" className="ghost" onClick={() => { setEditing(null); setF(empty); }}>Cancel</button>}</div>
+    </form>
+    {items.length === 0 && <p>Your wishlist is empty. Add a few ideas so your Santa has something to go on.</p>}
+    {items.map(w => <WishCard key={w._id} w={w}>
+      <button className="ghost" onClick={() => { setEditing(w._id); setF({ ...empty, ...w, price: w.price ?? '' }); scrollTo(0, 0); }}>Edit</button>
+      <button className="ghost" onClick={async () => { if (confirm('Delete this item?')) { await api('/wishlist/' + w._id, 'DELETE'); load(); } }}>Delete</button>
+    </WishCard>)}
+  </>;
+}
+
+function Admin({ org, refresh }) {
+  const [m, setM] = useState([]), [err, setErr] = useState('');
+  useEffect(() => { api('/org/members').then(setM); }, []);
+  const draw = async () => {
+    if (!confirm(`Draw names for ${m.length} people? This can't be undone.`)) return;
+    try { await api('/org/draw', 'POST'); refresh(); } catch (x) { setErr(x.message); }
+  };
+  return <>
+    <div className="card"><h3>Invite colleagues</h3><p>Share this organization code: <b>{org.code}</b></p></div>
+    <div className="card">
+      <h3>Draw names</h3>
+      <p>{org.drawn ? 'The draw is complete. Assignments are private, even from you.' : 'Everyone gets one colleague and one Secret Santa. Nobody, including you, can see the pairings.'}</p>
+      {err && <p className="err">{err}</p>}
+      <button disabled={org.drawn || m.length < 3} onClick={draw}>{org.drawn ? 'Draw complete' : 'Draw Secret Santa'}</button>
+      {!org.drawn && m.length < 3 && <p>At least 3 people must join first.</p>}
+    </div>
+    <div className="card"><h3>Participants ({m.length})</h3>{m.map(p => <div key={p._id}>{p.name} <small>{p.email}{p.role === 'admin' ? ' · admin' : ''}</small></div>)}</div>
+  </>;
+}
+
+export default function App() {
+  const [me, setMe] = useState(null), [tab, setTab] = useState('santa'), [ready, setReady] = useState(!localStorage.token);
+  const refresh = () => api('/me').then(setMe).catch(() => {}).finally(() => setReady(true));
+  useEffect(() => { if (localStorage.token) refresh(); }, []);
+  if (!ready) return null;
+  if (!me) return <Auth onAuth={refresh} />;
+  const tabs = [['santa', 'My Secret Santa assignment'], ['wish', 'My wishlist'], ...(me.user.role === 'admin' ? [['admin', 'Admin']] : [])];
+  return <>
+    <header><b>Secret Santa · {me.org.name}</b><div className="row"><span>{me.user.name}</span><button className="ghost" onClick={() => { localStorage.removeItem('token'); setMe(null); }}>Log out</button></div></header>
+    <nav>{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</nav>
+    <main>{tab === 'santa' && <Assignment key={String(me.org.drawn)} />}{tab === 'wish' && <Wishlist />}{tab === 'admin' && <Admin org={me.org} refresh={refresh} />}</main>
+  </>;
+}
