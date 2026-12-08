@@ -60,11 +60,25 @@ function Auth({ onAuth }) {
           <span className="santa-sleigh">🛷</span>
           <span className="santa-claus">🎅🎒</span>
         </div>
-        <h1>Secret Santa</h1>
-        <p>Draw a colleague, read their wishlist, and give something they actually want.</p>
+        <div className="hero-copy">
+          <p className="hero-kicker"><span /> YOUR HOLIDAY EXCHANGE</p>
+          <h1>Make the season<br /><em>more magical.</em></h1>
+          <p>Bring your people together for thoughtful gifts, joyful surprises, and a little holiday magic.</p>
+          <div className="hero-steps">
+            <div><b>01</b><span>Join your group</span></div>
+            <div><b>02</b><span>Draw a name</span></div>
+            <div><b>03</b><span>Share some joy</span></div>
+          </div>
+          <div className="hero-footer"><span aria-hidden="true">✦</span> A little mystery. A lot of magic.</div>
+        </div>
       </section>
       <form className="panel" onSubmit={submit}>
+        <div className="auth-mark" aria-hidden="true">❄</div>
+        <p className="auth-kicker">{mode === 'login' ? 'WELCOME BACK' : 'LET THE MAGIC BEGIN'}</p>
         <h2>{title}</h2>
+        <p className="auth-subtitle">
+          {mode === 'login' ? 'Sign in to your holiday exchange.' : mode === 'register' ? 'Create an account to join the celebration.' : mode === 'forgot' ? 'We’ll send a reset link if your email is registered.' : 'Choose a new password for your account.'}
+        </p>
         {mode === 'register' && <>
           <Field label="Your name" required onChange={set('name')} />
           {/* <div className="row" style={{ marginTop: '.8rem' }}>
@@ -76,13 +90,13 @@ function Auth({ onAuth }) {
         {mode !== 'reset' && <Field label="Email" type="email" required onChange={set('email')} />}
         {mode !== 'forgot' && <PasswordField label={mode === 'reset' ? 'New password' : 'Password'} minLength={8} required onChange={set('password')} />}
         {err && <p className="err" role="alert">{err}</p>}{msg && <p className="ok">{msg}</p>}
-        <div className="row" style={{ marginTop: '1rem' }}>
-          <button disabled={isSubmitting} aria-busy={isSubmitting}>
+        <div className="auth-submit-wrap">
+          <button className="auth-submit" disabled={isSubmitting} aria-busy={isSubmitting}>
             {isSubmitting && <span className="loader" aria-hidden="true" />}
             {isSubmitting ? 'Please wait...' : cta}
           </button>
         </div>
-        <div className="row" style={{ marginTop: '1rem' }}>
+        <div className="row auth-links">
           {mode !== 'login' && <button type="button" className="link" onClick={() => setMode('login')}>Back to log in</button>}
           {mode === 'login' && <><button type="button" className="link" onClick={() => setMode('register')}>Create an account</button>
           {/* <button type="button" className="link" onClick={() => setMode('forgot')}>Forgot password?</button> */}
