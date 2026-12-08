@@ -35,8 +35,8 @@ function Auth({ onAuth }) {
         {mode === 'register' && <>
           <Field label="Your name" required onChange={set('name')} />
           <div className="row" style={{ marginTop: '.8rem' }}>
-            <button type="button" className={f.join ? '' : 'ghost'} onClick={() => setF({ ...f, join: true })}>Join an organization</button>
-            {/* <button type="button" className={f.join ? 'ghost' : ''} onClick={() => setF({ ...f, join: false })}>Start one</button> */}
+            {/*<button type="button" className={f.join ? '' : 'ghost'} onClick={() => setF({ ...f, join: true })}>Join an organization</button>
+             <button type="button" className={f.join ? 'ghost' : ''} onClick={() => setF({ ...f, join: false })}>Start one</button> */}
           </div>
           {f.join ? <Field label="Organization code" required onChange={set('orgCode')} /> : <Field label="Organization name" required onChange={set('orgName')} />}
         </>}
