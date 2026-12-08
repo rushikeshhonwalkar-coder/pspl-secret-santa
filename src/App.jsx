@@ -12,10 +12,12 @@ const money = n => (n || n === 0 ? '₹' + Number(n).toLocaleString('en-IN') : n
 
 function Auth({ onAuth }) {
   const resetToken = new URLSearchParams(location.search).get('reset');
-  const [mode, setMode] = useState(resetToken ? 'reset' : 'login'), [f, setF] = useState({ join: true }), [err, setErr] = useState(''), [msg, setMsg] = useState('');
+  const [mode, setMode] = useState(resetToken ? 'reset' : 'login'), [f, setF] = useState({ join: true }), [err, setErr] = useState(''), [msg, setMsg] = useState(''), [isSubmitting, setIsSubmitting] = useState(false);
   const set = k => e => setF({ ...f, [k]: e.target.value });
   const submit = async e => {
-    e.preventDefault(); setErr(''); setMsg('');
+    e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true); setErr(''); setMsg('');
     try {
       if (mode === 'forgot') { await api('/auth/forgot', 'POST', f); setMsg('If that email is registered, a reset link is on its way.'); }
       else if (mode === 'reset') { await api('/auth/reset', 'POST', { token: resetToken, password: f.password }); history.replaceState({}, '', '/'); setMode('login'); setMsg('Password updated. Log in.'); }
@@ -24,6 +26,7 @@ function Auth({ onAuth }) {
         const d = await api('/auth/' + mode, 'POST', body); localStorage.token = d.token; onAuth();
       }
     } catch (x) { setErr(x.message); }
+    finally { setIsSubmitting(false); }
   };
   const title = { login: 'Log in', register: 'Create your account', forgot: 'Reset your password', reset: 'Choose a new password' }[mode];
   const cta = { login: 'Log in', register: 'Create account', forgot: 'Send reset link', reset: 'Save password' }[mode];
@@ -43,7 +46,7 @@ function Auth({ onAuth }) {
         {mode !== 'reset' && <Field label="Email" type="email" required onChange={set('email')} />}
         {mode !== 'forgot' && <Field label={mode === 'reset' ? 'New password' : 'Password'} type="password" minLength={8} required onChange={set('password')} />}
         {err && <p className="err" role="alert">{err}</p>}{msg && <p className="ok">{msg}</p>}
-        <div className="row" style={{ marginTop: '1rem' }}><button>{cta}</button></div>
+        <div className="row" style={{ marginTop: '1rem' }}><button disabled={isSubmitting}>{cta}</button></div>
         <div className="row" style={{ marginTop: '1rem' }}>
           {mode !== 'login' && <button type="button" className="link" onClick={() => setMode('login')}>Back to log in</button>}
           {mode === 'login' && <><button type="button" className="link" onClick={() => setMode('register')}>Create an account</button>
