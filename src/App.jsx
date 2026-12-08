@@ -190,7 +190,7 @@ function Assignment() {
   useEffect(() => { load(); }, []);
   if (err) return <p className="err">{err}</p>;
   if (!d) return <p>Loading…</p>;
-  if (!d.drawn) return <div className="card"><h2>My Secret Santa assignment</h2><p>Names haven't been drawn yet. Add your own wishlist while you wait; your admin will start the draw.</p></div>;
+  if (!d.drawn) return <div className="card"><h2>My Secret Santa</h2><p>Names haven't been drawn yet. Add your own wishlist while you wait; your admin will start the draw.</p></div>;
   const choose = async w => { await api(`/assignment/wishes/${w._id}/choose`, 'PATCH'); load(); };
   return <>
   <section className="hero">
@@ -321,7 +321,7 @@ export default function App() {
   };
   if (!ready) return null;
   if (!me) return <Auth onAuth={refresh} />;
-  const tabs = [['santa', 'My Secret Santa assignment'], ['wish', 'My wishlist'], ...(me.user.role === 'admin' ? [['admin', 'Admin']] : []), ['profile', 'My profile']];
+  const tabs = [['santa', 'My Secret Santa'], ['wish', 'My wishlist'], ...(me.user.role === 'admin' ? [['admin', 'Admin']] : []), ['profile', 'My profile']];
   return <>
     <header>
       <div className="header-inner">
@@ -332,12 +332,12 @@ export default function App() {
         <div className="header-user">
           <span className="user-name">{me.user.name}</span>
           <div className="header-actions">
+             <button className="ghost" onClick={() => { localStorage.removeItem('token'); setMe(null); }}>Log out</button>
             <button type="button" className="menu-toggle ghost" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} aria-controls="section-navigation" onClick={() => setMenuOpen(!menuOpen)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 {menuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
               </svg>
             </button>
-            <button className="ghost" onClick={() => { localStorage.removeItem('token'); setMe(null); }}>Log out</button>
           </div>
         </div>
       </div>
