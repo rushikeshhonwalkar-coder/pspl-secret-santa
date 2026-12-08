@@ -8,6 +8,7 @@ async function api(path, method = 'GET', body) {
   return d;
 }
 const Field = ({ label, ...p }) => <><label>{label}</label><input {...p} /></>;
+const routeFromLocation = () => location.pathname.replace(/\/+$/, '').slice(1) || 'santa';
 function PasswordField({ label, ...props }) {
   const [visible, setVisible] = useState(false);
   return <>
@@ -291,9 +292,33 @@ function Admin({ org, refresh }) {
 }
 
 export default function App() {
-  const [me, setMe] = useState(null), [tab, setTab] = useState('santa'), [ready, setReady] = useState(!localStorage.token);
+  const [me, setMe] = useState(null), [tab, setTab] = useState(routeFromLocation), [ready, setReady] = useState(!localStorage.token), [menuOpen, setMenuOpen] = useState(false);
   const refresh = () => api('/me').then(setMe).catch(() => {}).finally(() => setReady(true));
   useEffect(() => { if (localStorage.token) refresh(); }, []);
+  const role = me && me.user.role;
+  useEffect(() => {
+    const syncRoute = () => {
+      const section = routeFromLocation();
+      const allowed = role === 'admin' || role === null ? ['santa', 'wish', 'admin', 'profile'] : ['santa', 'wish', 'profile'];
+      if (!allowed.includes(section)) {
+        history.replaceState(null, '', '/santa' + location.search);
+        setTab('santa');
+      } else {
+        if (location.pathname !== '/' + section) history.replaceState(null, '', '/' + section + location.search);
+        setTab(section);
+      }
+      setMenuOpen(false);
+    };
+    syncRoute();
+    window.addEventListener('popstate', syncRoute);
+    return () => window.removeEventListener('popstate', syncRoute);
+  }, [role]);
+  const navigate = section => {
+    const path = '/' + section;
+    if (location.pathname !== path) history.pushState(null, '', path + location.search);
+    setTab(section);
+    setMenuOpen(false);
+  };
   if (!ready) return null;
   if (!me) return <Auth onAuth={refresh} />;
   const tabs = [['santa', 'My Secret Santa assignment'], ['wish', 'My wishlist'], ...(me.user.role === 'admin' ? [['admin', 'Admin']] : []), ['profile', 'My profile']];
@@ -306,14 +331,21 @@ export default function App() {
         </div>
         <div className="header-user">
           <span className="user-name">{me.user.name}</span>
-          <button className="ghost" onClick={() => { localStorage.removeItem('token'); setMe(null); }}>Log out</button>
+          <div className="header-actions">
+            <button type="button" className="menu-toggle ghost" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} aria-controls="section-navigation" onClick={() => setMenuOpen(!menuOpen)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {menuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
+              </svg>
+            </button>
+            <button className="ghost" onClick={() => { localStorage.removeItem('token'); setMe(null); }}>Log out</button>
+          </div>
         </div>
       </div>
     </header>
     <div className="workspace-layout">
-      <nav className="section-nav" aria-label="Main navigation">
+      <nav id="section-navigation" className={'section-nav' + (menuOpen ? ' is-open' : '')} aria-label="Main navigation">
         {tabs.map(([k, l]) => (
-          <button key={k} type="button" className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{l}</button>
+          <button key={k} type="button" className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => navigate(k)}>{l}</button>
         ))}
       </nav>
       <main>
