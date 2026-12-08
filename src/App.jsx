@@ -319,6 +319,12 @@ export default function App() {
     setTab(section);
     setMenuOpen(false);
   };
+  const logout = () => {
+    if (!window.confirm('Are you sure you want to log out?')) return;
+    localStorage.removeItem('token');
+    setMe(null);
+    setMenuOpen(false);
+  };
   if (!ready) return null;
   if (!me) return <Auth onAuth={refresh} />;
   const tabs = [['santa', 'My Secret Santa'], ['wish', 'My wishlist'], ...(me.user.role === 'admin' ? [['admin', 'Admin']] : []), ['profile', 'My profile']];
@@ -332,7 +338,7 @@ export default function App() {
         <div className="header-user">
           <span className="user-name">{me.user.name}</span>
           <div className="header-actions">
-             <button className="ghost" onClick={() => { localStorage.removeItem('token'); setMe(null); }}>Log out</button>
+            <button type="button" className="ghost desktop-logout" onClick={logout}>Log out</button>
             <button type="button" className="menu-toggle ghost" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} aria-controls="section-navigation" onClick={() => setMenuOpen(!menuOpen)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 {menuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
@@ -347,6 +353,7 @@ export default function App() {
         {tabs.map(([k, l]) => (
           <button key={k} type="button" className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => navigate(k)}>{l}</button>
         ))}
+        <button type="button" className="mobile-logout" onClick={logout}>Log out</button>
       </nav>
       <main>
         {tab === 'santa' && <Assignment key={String(me.org.drawn)} />}
