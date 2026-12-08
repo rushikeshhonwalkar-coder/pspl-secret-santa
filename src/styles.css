@@ -18,6 +18,7 @@ body::after{background-size:260px 260px;animation:snow2 10s linear infinite;
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
 @keyframes drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 @keyframes spin{to{transform:rotate(360deg)}}
+@keyframes santa-fly{0%,100%{transform:translate(0,0) rotate(-1deg)}50%{transform:translate(16px,-10px) rotate(1deg)}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,164,65,.55)}50%{box-shadow:0 0 0 7px rgba(217,164,65,0)}}
 
 /* ---------- auth ---------- */
@@ -25,7 +26,9 @@ body::after{background-size:260px 260px;animation:snow2 10s linear infinite;
 .hero{position:relative;overflow:hidden;color:#fff;padding:3rem;display:flex;flex-direction:column;justify-content:flex-end;
   background:linear-gradient(130deg,var(--pine2),var(--pine),#2a6552,var(--pine));background-size:300% 300%;animation:drift 14s ease infinite}
 .hero::before{content:'';position:absolute;width:420px;height:420px;border-radius:50%;top:-120px;left:-120px;background:radial-gradient(circle,rgba(217,164,65,.35),transparent 65%)}
-.hero::after{content:'🎁';position:absolute;top:12%;right:12%;font-size:clamp(4rem,10vw,8rem);animation:floaty 4s ease-in-out infinite;filter:drop-shadow(0 12px 18px rgba(0,0,0,.35))}
+.santa-ride{position:absolute!important;top:12%;left:6%;display:flex;align-items:flex-end;gap:.12rem;font-size:clamp(2.4rem,5vw,4.2rem);line-height:1;white-space:nowrap;animation:santa-fly 4s ease-in-out infinite!important;filter:drop-shadow(0 12px 18px rgba(0,0,0,.35))}
+.santa-reindeer{transform:translateY(-.12em)}
+.santa-claus{display:inline-flex;align-items:flex-end}
 .hero>*{position:relative;animation:rise .7s both}
 .hero h1{font-size:clamp(2.6rem,5.5vw,4.4rem);color:var(--gold)}.hero p{max-width:30ch;opacity:.9;animation-delay:.15s}
 .panel{padding:2.5rem 2rem;max-width:460px;margin:auto;width:calc(100% - 2rem);background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);animation:pop .5s both}
@@ -35,6 +38,11 @@ label{display:block;font-weight:600;font-size:.9rem;margin:.8rem 0 .25rem}
 input,textarea{width:100%;padding:.7rem .85rem;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;transition:border-color .2s,box-shadow .2s}
 input:hover,textarea:hover{border-color:#cfc6b6}
 input:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,164,65,.22)}
+.password-input{position:relative}
+.password-input input{padding-right:3rem}
+.password-toggle{position:absolute;top:50%;right:.45rem;transform:translateY(-50%);width:2.2rem;height:2.2rem;padding:.4rem;display:grid;place-items:center;background:transparent;color:#5b6660;box-shadow:none}
+.password-toggle svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.password-toggle:hover:not(:disabled){transform:translateY(-50%);background:#f1eee7;box-shadow:none;color:var(--pine)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:.65rem 1.1rem;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--berry),var(--berry2));box-shadow:0 4px 14px rgba(179,38,62,.28);transition:transform .15s,box-shadow .2s,background .2s}
 button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 20px rgba(179,38,62,.35)}
@@ -102,6 +110,6 @@ main>*:nth-child(2){animation-delay:.07s}main>*:nth-child(3){animation-delay:.14
 .table tbody tr:last-child td{border-bottom:0}
 .mt-20{margin-top:20px}
 /* ---------- responsive & motion ---------- */
-@media(max-width:760px){.auth{grid-template-columns:1fr}.hero{padding:2rem;min-height:32vh}.panel{margin:1rem auto 2rem}.wish{grid-template-columns:76px 1fr}.wish img{width:76px;height:76px}.reveal::after{font-size:3rem}}
+@media(max-width:760px){.auth{grid-template-columns:1fr}.hero{padding:2rem;min-height:32vh}.santa-ride{top:8%;left:5%;font-size:clamp(2rem,8vw,3.8rem)}.panel{margin:1rem auto 2rem}.wish{grid-template-columns:76px 1fr}.wish img{width:76px;height:76px}.reveal::after{font-size:3rem}}
 @media(max-width:520px){header{padding:.75rem 1rem}.header-inner{align-items:flex-start;flex-direction:column;gap:.7rem}.brand-copy span{max-width:calc(100vw - 5.5rem)}.header-user{width:100%;justify-content:space-between}.user-name{max-width:65vw}nav{padding-left:.75rem;padding-right:.75rem}nav button{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

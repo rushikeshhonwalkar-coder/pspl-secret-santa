@@ -8,6 +8,28 @@ async function api(path, method = 'GET', body) {
   return d;
 }
 const Field = ({ label, ...p }) => <><label>{label}</label><input {...p} /></>;
+function PasswordField({ label, ...props }) {
+  const [visible, setVisible] = useState(false);
+  return <>
+    <label>{label}</label>
+    <div className="password-input">
+      <input {...props} type={visible ? 'text' : 'password'} />
+      <button
+        type="button"
+        className="password-toggle"
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-pressed={visible}
+        onClick={() => setVisible(!visible)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
+          {!visible && <path d="m3 3 18 18" />}
+        </svg>
+      </button>
+    </div>
+  </>;
+}
 const money = n => (n || n === 0 ? '₹' + Number(n).toLocaleString('en-IN') : null);
 
 function Auth({ onAuth }) {
@@ -32,19 +54,27 @@ function Auth({ onAuth }) {
   const cta = { login: 'Log in', register: 'Create account', forgot: 'Send reset link', reset: 'Save password' }[mode];
   return (
     <div className="auth">
-      <section className="hero"><h1>Secret Santa</h1><p>Draw a colleague, read their wishlist, and give something they actually want.</p></section>
+      <section className="hero">
+        <div className="santa-ride" aria-hidden="true">
+          <span className="santa-reindeer">🦌🦌</span>
+          <span className="santa-sleigh">🛷</span>
+          <span className="santa-claus">🎅🎒</span>
+        </div>
+        <h1>Secret Santa</h1>
+        <p>Draw a colleague, read their wishlist, and give something they actually want.</p>
+      </section>
       <form className="panel" onSubmit={submit}>
         <h2>{title}</h2>
         {mode === 'register' && <>
           <Field label="Your name" required onChange={set('name')} />
-          <div className="row" style={{ marginTop: '.8rem' }}>
+          {/* <div className="row" style={{ marginTop: '.8rem' }}>
             <button type="button" className={f.join ? '' : 'ghost'} onClick={() => setF({ ...f, join: true })}>Join an organization</button>
             <button type="button" className={f.join ? 'ghost' : ''} onClick={() => setF({ ...f, join: false })}>Start one</button>
-          </div>
+          </div> */}
           {f.join ? <Field label="Organization code" required onChange={set('orgCode')} /> : <Field label="Organization name" required onChange={set('orgName')} />}
         </>}
         {mode !== 'reset' && <Field label="Email" type="email" required onChange={set('email')} />}
-        {mode !== 'forgot' && <Field label={mode === 'reset' ? 'New password' : 'Password'} type="password" minLength={8} required onChange={set('password')} />}
+        {mode !== 'forgot' && <PasswordField label={mode === 'reset' ? 'New password' : 'Password'} minLength={8} required onChange={set('password')} />}
         {err && <p className="err" role="alert">{err}</p>}{msg && <p className="ok">{msg}</p>}
         <div className="row" style={{ marginTop: '1rem' }}>
           <button disabled={isSubmitting} aria-busy={isSubmitting}>
@@ -113,9 +143,9 @@ function Profile({ user, onUpdated }) {
     </form>
     <form className="card account-card" onSubmit={changePassword}>
       <h3>Change password</h3>
-      <Field label="Current password" type="password" autoComplete="current-password" required value={password.currentPassword} onChange={e => setPassword({ ...password, currentPassword: e.target.value })} />
-      <Field label="New password" type="password" autoComplete="new-password" minLength={8} required value={password.newPassword} onChange={e => setPassword({ ...password, newPassword: e.target.value })} />
-      <Field label="Confirm new password" type="password" autoComplete="new-password" minLength={8} required value={password.confirmPassword} onChange={e => setPassword({ ...password, confirmPassword: e.target.value })} />
+      <PasswordField label="Current password" autoComplete="current-password" required value={password.currentPassword} onChange={e => setPassword({ ...password, currentPassword: e.target.value })} />
+      <PasswordField label="New password" autoComplete="new-password" minLength={8} required value={password.newPassword} onChange={e => setPassword({ ...password, newPassword: e.target.value })} />
+      <PasswordField label="Confirm new password" autoComplete="new-password" minLength={8} required value={password.confirmPassword} onChange={e => setPassword({ ...password, confirmPassword: e.target.value })} />
       {passwordError && <p className="err" role="alert">{passwordError}</p>}
       {passwordMessage && <p className="ok" role="status">{passwordMessage}</p>}
    
