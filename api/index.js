@@ -1,4 +1,3 @@
-require('dotenv').config();
 const express = require('express'), mongoose = require('mongoose'), bcrypt = require('bcryptjs'),
   jwt = require('jsonwebtoken'), crypto = require('crypto'), rateLimit = require('express-rate-limit');
 const { Schema, model } = mongoose;
