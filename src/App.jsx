@@ -180,7 +180,7 @@ function WishCard({ w, children }) {
       <div>
         <div className="row"><h3>{w.name}</h3>{w.important && <span className="tag">Preferred</span>}</div>
         {w.description && <p>{w.description}</p>}
-        <div className="row">{money(w.price) && <span className="price">{money(w.price)}</span>}{w.url && <a href={w.url} target="_blank" rel="noopener noreferrer">View product</a>}</div>
+        <div className="row">{money(w.price) && <span className="price">{money(w.price)}</span>}{w.url && <a href={w.url} className="btn" target="_blank" rel="noopener noreferrer">View product</a>}</div>
         <div className="row" style={{ marginTop: '.5rem' }}>{children}</div>
       </div>
     </div>
