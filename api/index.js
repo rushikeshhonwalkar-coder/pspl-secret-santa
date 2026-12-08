@@ -79,6 +79,29 @@ app.get('/api/me', auth, wrap(async (q, s) => {
   const org = await Org.findById(q.user.org);
   s.json({ user: userOut(q.user), org: { name: org.name, drawn: org.drawn, code: q.user.role === 'admin' ? org.code : undefined } });
 }));
+app.patch('/api/me', auth, wrap(async (q, s) => {
+  const name = String(q.body.name || '').trim();
+  const email = String(q.body.email || '').trim().toLowerCase();
+  if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return s.status(400).json({ error: 'A name and valid email address are required.' });
+  }
+  q.user.name = name;
+  q.user.email = email;
+  await q.user.save();
+  s.json({ user: userOut(q.user) });
+}));
+app.post('/api/me/password', auth, wrap(async (q, s) => {
+  const { currentPassword, newPassword } = q.body;
+  if (!currentPassword || !newPassword || newPassword.length < 8) {
+    return s.status(400).json({ error: 'Enter your current password and a new password of 8+ characters.' });
+  }
+  if (!(await bcrypt.compare(currentPassword, q.user.password))) {
+    return s.status(400).json({ error: 'Current password is incorrect.' });
+  }
+  q.user.password = await bcrypt.hash(newPassword, 12);
+  await q.user.save();
+  s.json({ ok: true });
+}));
 
 // Admin sees who has joined, never who is assigned to whom.
 app.get('/api/org/members', auth, admin, wrap(async (q, s) => s.json(await User.find({ org: q.user.org }).select('name email role'))));

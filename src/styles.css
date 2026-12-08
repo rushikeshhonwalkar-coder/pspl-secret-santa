@@ -53,6 +53,15 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,var(--p
 header b{font-family:'Bricolage Grotesque';font-size:1.25rem;color:var(--gold)}
 header b::before{content:'🎄 ';display:inline-block;animation:floaty 3.5s ease-in-out infinite}
 header .ghost{color:#fff;border-color:#ffffff55}header .ghost:hover:not(:disabled){background:#ffffff1f;border-color:var(--gold)}
+.header-inner{width:min(100%,1100px);margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.brand{min-width:0;display:flex;align-items:center;gap:.8rem}
+.brand-mark{width:2.7rem;height:2.7rem;flex:none;display:grid;place-items:center;border:1px solid #ffffff35;border-radius:12px;background:#ffffff12;font-size:1.35rem}
+.brand-copy{min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.brand-copy b{white-space:nowrap}
+.brand-copy b::before{content:none}
+.brand-copy span{max-width:min(55vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffffffc9;font-size:.86rem}
+.header-user{display:flex;align-items:center;gap:.8rem}
+.user-name{max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav{display:flex;gap:.35rem;padding:.75rem 1.25rem 0;border-bottom:1px solid var(--line);overflow-x:auto;background:#ffffffaa;backdrop-filter:blur(6px)}
 nav button{background:none;color:var(--ink);box-shadow:none;border-radius:10px 10px 0 0;border-bottom:3px solid transparent}
 nav button:hover:not(:disabled){transform:none;box-shadow:none;background:#fff}
@@ -60,6 +69,9 @@ nav button.on{border-color:var(--berry);color:var(--berry);background:#fff}
 main{max-width:900px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
 main>*{animation:rise .5s both}
 main>*:nth-child(2){animation-delay:.07s}main>*:nth-child(3){animation-delay:.14s}main>*:nth-child(4){animation-delay:.21s}main>*:nth-child(5){animation-delay:.28s}main>*:nth-child(n+6){animation-delay:.35s}
+.page-heading{margin-bottom:1rem}
+.page-heading p{margin:.25rem 0;color:#5b6660}
+.account-card{max-width:620px}
 
 /* ---------- cards ---------- */
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem;margin:.85rem 0;box-shadow:0 2px 8px rgba(22,56,47,.05);transition:transform .25s,box-shadow .25s}
@@ -91,4 +103,5 @@ main>*:nth-child(2){animation-delay:.07s}main>*:nth-child(3){animation-delay:.14
 
 /* ---------- responsive & motion ---------- */
 @media(max-width:760px){.auth{grid-template-columns:1fr}.hero{padding:2rem;min-height:32vh}.panel{margin:1rem auto 2rem}.wish{grid-template-columns:76px 1fr}.wish img{width:76px;height:76px}.reveal::after{font-size:3rem}}
+@media(max-width:520px){header{padding:.75rem 1rem}.header-inner{align-items:flex-start;flex-direction:column;gap:.7rem}.brand-copy span{max-width:calc(100vw - 5.5rem)}.header-user{width:100%;justify-content:space-between}.user-name{max-width:65vw}nav{padding-left:.75rem;padding-right:.75rem}nav button{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -63,6 +63,68 @@ function Auth({ onAuth }) {
   );
 }
 
+function Profile({ user, onUpdated }) {
+  const [details, setDetails] = useState({ name: user.name, email: user.email });
+  const [password, setPassword] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [profileError, setProfileError] = useState(''), [profileMessage, setProfileMessage] = useState('');
+  const [passwordError, setPasswordError] = useState(''), [passwordMessage, setPasswordMessage] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false), [savingPassword, setSavingPassword] = useState(false);
+
+  useEffect(() => setDetails({ name: user.name, email: user.email }), [user.name, user.email]);
+
+  const saveProfile = async e => {
+    e.preventDefault(); setProfileError(''); setProfileMessage(''); setSavingProfile(true);
+    try {
+      const result = await api('/me', 'PATCH', details);
+      onUpdated(result.user);
+      setProfileMessage('Profile updated.');
+    } catch (x) { setProfileError(x.message); }
+    finally { setSavingProfile(false); }
+  };
+
+  const changePassword = async e => {
+    e.preventDefault(); setPasswordError(''); setPasswordMessage('');
+    if (password.newPassword !== password.confirmPassword) {
+      setPasswordError('New passwords do not match.');
+      return;
+    }
+    setSavingPassword(true);
+    try {
+      await api('/me/password', 'POST', { currentPassword: password.currentPassword, newPassword: password.newPassword });
+      setPassword({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setPasswordMessage('Password changed.');
+    } catch (x) { setPasswordError(x.message); }
+    finally { setSavingPassword(false); }
+  };
+
+  return <>
+    <div className="page-heading"><h2>My profile</h2><p>Manage your account details and password.</p></div>
+    <form className="card account-card" onSubmit={saveProfile}>
+      <h3>Profile details</h3>
+      <Field label="Full name" autoComplete="name" required value={details.name} onChange={e => setDetails({ ...details, name: e.target.value })} />
+      <Field label="Email address" type="email" autoComplete="email" required value={details.email} onChange={e => setDetails({ ...details, email: e.target.value })} />
+      {profileError && <p className="err" role="alert">{profileError}</p>}
+      {profileMessage && <p className="ok" role="status">{profileMessage}</p>}
+      <button disabled={savingProfile} aria-busy={savingProfile}>
+        {savingProfile && <span className="loader" aria-hidden="true" />}
+        {savingProfile ? 'Saving...' : 'Save profile'}
+      </button>
+    </form>
+    <form className="card account-card" onSubmit={changePassword}>
+      <h3>Change password</h3>
+      <Field label="Current password" type="password" autoComplete="current-password" required value={password.currentPassword} onChange={e => setPassword({ ...password, currentPassword: e.target.value })} />
+      <Field label="New password" type="password" autoComplete="new-password" minLength={8} required value={password.newPassword} onChange={e => setPassword({ ...password, newPassword: e.target.value })} />
+      <Field label="Confirm new password" type="password" autoComplete="new-password" minLength={8} required value={password.confirmPassword} onChange={e => setPassword({ ...password, confirmPassword: e.target.value })} />
+      {passwordError && <p className="err" role="alert">{passwordError}</p>}
+      {passwordMessage && <p className="ok" role="status">{passwordMessage}</p>}
+      <button disabled={savingPassword} aria-busy={savingPassword}>
+        {savingPassword && <span className="loader" aria-hidden="true" />}
+        {savingPassword ? 'Updating...' : 'Update password'}
+      </button>
+    </form>
+  </>;
+}
+
 function WishCard({ w, children }) {
   return (
     <div className={'card wish' + (w.important ? ' imp' : '') + (w.chosen ? ' got' : '')}>
@@ -184,10 +246,26 @@ export default function App() {
   useEffect(() => { if (localStorage.token) refresh(); }, []);
   if (!ready) return null;
   if (!me) return <Auth onAuth={refresh} />;
-  const tabs = [['santa', 'My Secret Santa assignment'], ['wish', 'My wishlist'], ...(me.user.role === 'admin' ? [['admin', 'Admin']] : [])];
+  const tabs = [['santa', 'My Secret Santa assignment'], ['wish', 'My wishlist'], ...(me.user.role === 'admin' ? [['admin', 'Admin']] : []), ['profile', 'My profile']];
   return <>
-    <header><b>Secret Santa · {me.org.name}</b><div className="row"><span>{me.user.name}</span><button className="ghost" onClick={() => { localStorage.removeItem('token'); setMe(null); }}>Log out</button></div></header>
+    <header>
+      <div className="header-inner">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">🎁</span>
+          <div className="brand-copy"><b>Secret Santa</b><span>{me.org.name}</span></div>
+        </div>
+        <div className="header-user">
+          <span className="user-name">{me.user.name}</span>
+          <button className="ghost" onClick={() => { localStorage.removeItem('token'); setMe(null); }}>Log out</button>
+        </div>
+      </div>
+    </header>
     <nav>{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</nav>
-    <main>{tab === 'santa' && <Assignment key={String(me.org.drawn)} />}{tab === 'wish' && <Wishlist />}{tab === 'admin' && <Admin org={me.org} refresh={refresh} />}</main>
+    <main>
+      {tab === 'santa' && <Assignment key={String(me.org.drawn)} />}
+      {tab === 'wish' && <Wishlist />}
+      {tab === 'admin' && <Admin org={me.org} refresh={refresh} />}
+      {tab === 'profile' && <Profile user={me.user} onUpdated={user => setMe({ ...me, user })} />}
+    </main>
   </>;
 }
