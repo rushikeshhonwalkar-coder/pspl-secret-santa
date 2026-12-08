@@ -46,7 +46,9 @@ function Auth({ onAuth }) {
         <div className="row" style={{ marginTop: '1rem' }}><button>{cta}</button></div>
         <div className="row" style={{ marginTop: '1rem' }}>
           {mode !== 'login' && <button type="button" className="link" onClick={() => setMode('login')}>Back to log in</button>}
-          {mode === 'login' && <><button type="button" className="link" onClick={() => setMode('register')}>Create an account</button><button type="button" className="link" onClick={() => setMode('forgot')}>Forgot password?</button></>}
+          {mode === 'login' && <><button type="button" className="link" onClick={() => setMode('register')}>Create an account</button>
+          {/* <button type="button" className="link" onClick={() => setMode('forgot')}>Forgot password?</button> */}
+          </>}
         </div>
       </form>
     </div>
@@ -145,7 +147,26 @@ function Admin({ org, refresh }) {
       <button disabled={org.drawn || m.length < 3} onClick={draw}>{org.drawn ? 'Draw complete' : 'Draw Secret Santa'}</button>
       {!org.drawn && m.length < 3 && <p>At least 3 people must join first.</p>}
     </div>
-    <div className="card"><h3>Participants ({m.length})</h3>{m.map(p => <div key={p._id}>{p.name} <small>{p.email}{p.role === 'admin' ? ' · admin' : ''}</small></div>)}</div>
+    <div className="card">
+  <h3>Participants ({m.length})</h3>
+  <div className="table-wrap">
+    <table className="table">
+      <thead>
+        <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th></tr>
+      </thead>
+      <tbody>
+        {m.map((p, i) => (
+          <tr key={p._id}>
+            <td>{i + 1}</td>
+            <td>{p.name}</td>
+            <td>{p.email}</td>
+            <td>{p.role === 'admin' ? <span className="tag">Admin</span> : 'Member'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
   </>;
 }
 
