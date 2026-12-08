@@ -55,7 +55,7 @@ function Auth({ onAuth }) {
   return (
     <div className="auth">
       <section className="hero">
-        <img className="hero-santa-image" src="/santa-claus.png" alt="" />
+        <img className="hero-left-santa" src="/santa-left.png" alt="" />
         <div className="hero-copy">
           <p className="hero-kicker"><span /> YOUR HOLIDAY EXCHANGE</p>
           <h1>Make the season<br /><em>more magical.</em></h1>
@@ -317,6 +317,9 @@ export default function App() {
       {tab === 'admin' && <Admin org={me.org} refresh={refresh} />}
       {tab === 'profile' && <Profile user={me.user} onUpdated={user => setMe({ ...me, user })} />}
     </main>
+    <div className="app-left-santa" aria-hidden="true">
+      <img src="/santa-left.png" alt="" />
+    </div>
     <div className="app-santa" aria-hidden="true">
       <img src="/santa-claus.png" alt="" />
     </div>
